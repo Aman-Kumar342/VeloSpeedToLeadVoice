@@ -1,0 +1,401 @@
+{
+  "design_direction": "Keep the calm, warm light Linear×Attio×Stripe aesthetic exactly as-is (--bg #f5f6f3, teal --accent #0f9d7e, Inter + JetBrains Mono, hairline borders, soft shadows, 11px radii, single --ease curve). All work is ADDITIVE: extend globals.css with a small cohesive token layer (spacing/type/icon/motion scales, focus-ring, opacity helpers), add ~10 new shared primitives, and refine each surface — never replace the system. The north star is \"work the queue fast every day\": keyboard-first navigation, bulk + one-click + inline actions, glanceable urgency (overdue), grouped/searchable IA, and premium empty/loading/toast states. Density stays dense-but-breathable; new pieces reuse existing classes (.card, .pill, .nav-item, .seg-tabs, .chip, .tbl, .drawer, .skeleton, .spinner) before introducing new CSS. Voice-calling centrality is honored: lead urgency (next_touch_at overdue), \"Call now\" as the dominant action, and test-mode safety banner are first-class. Build the shared shell+design-system kit first so every surface team consumes the same Dropdown, Toast, Kbd, CommandPalette, SelectableTable, and token classes.",
+  "global_design": {
+    "css_additions": [
+      "TOKENS — append a token block to app/globals.css :root: spacing scale --space-1:4px … --space-7:32px (formalize existing gap-6/8/12/20); type scale --text-xs:11px/1.4 --text-sm:12.5px/1.45 --text-base:13.5px/1.5 --text-lg:15px --text-xl:18px --text-2xl:22px/1.3; icon sizes --icon-sm:13px --icon-base:15px --icon-lg:18px --icon-xl:24px; motion --duration-fast:120ms --duration-base:200ms --duration-slow:320ms, --ease-out:cubic-bezier(0.16,1,0.3,1) and keep --ease as default; opacity helpers --opacity-disabled:0.5 --opacity-hover:0.85.",
+      "FOCUS — add a global focus-visible system: .focus-ring{outline:2px solid var(--accent);outline-offset:2px} plus .btn:focus-visible, .nav-item:focus-visible, .seg-tab:focus-visible, .chip:focus-visible, .input/.select/.textarea:focus-visible (ring only, outline:none), and .tr-link:focus-visible{box-shadow:inset 3px 0 0 var(--accent),0 0 0 2px var(--accent-soft)}. Reuse var(--accent-soft) for the soft ring.",
+      "BUTTON STATES — strengthen .btn:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}; add .btn.loading (shows .spinner, pointer-events:none); add .btn.selected (toggle, accent-soft bg + accent-strong text).",
+      "TABLE/QUEUE — additive table classes: .tbl.tbl-compact tbody td{padding:7px 14px} and hide .cell-sub-meta; tr states .tr-selected{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)} and .tr-overdue{box-shadow:inset 3px 0 0 var(--red)} with optional .tr-overdue .due-cell{color:var(--red);font-weight:600}; sticky checkbox column .col-check{width:34px}; .tbl-density-toggle reuses .btn-icon. Hover-reveal row actions: .row-actions{opacity:0;transition:opacity var(--duration-fast)} tr:hover .row-actions,tr:focus-within .row-actions{opacity:1}.",
+      "BULK BAR — .bulk-bar{position:sticky;top:var(--topbar-h);z-index:15;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface-3);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-sm);animation:fadeUp var(--duration-base) var(--ease) both} with .bulk-count mono badge.",
+      "DROPDOWN/MENU — generalize OrgSwitcher menu CSS into reusable: .menu{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:6px;min-width:200px;animation:fadeUp 0.16s var(--ease)} .menu-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--radius-sm)} .menu-item:hover/.menu-item:focus-visible{background:var(--surface-3)} .menu-item.danger{color:var(--red)} .menu-label (reuse .eyebrow) .menu-divider{height:1px;background:var(--border);margin:4px 0} .menu-overlay{position:fixed;inset:0;z-index:49} popover anchored z-index:50.",
+      "TOAST — .toast-region{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;gap:10px} .toast{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-left:3px solid var(--muted);border-radius:var(--radius);box-shadow:var(--shadow-lg);animation:fadeUp var(--duration-base) var(--ease)} variants .toast-success(border-left var(--positive)) .toast-error(var(--red)) .toast-info(var(--accent)) .toast-warn(var(--amber)); .toast-action reuses .link.",
+      "COMMAND PALETTE — reuse .drawer-overlay; .cmdk{position:fixed;top:14vh;left:50%;transform:translateX(-50%);z-index:62;width:560px;max-width:92vw;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;animation:fadeUp 0.18s var(--ease)} .cmdk-input{width:100%;padding:15px 18px;border:none;border-bottom:1px solid var(--border);font-size:15px} .cmdk-list{max-height:52vh;overflow-y:auto;padding:6px} .cmdk-group-label reuse .eyebrow; .cmdk-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--radius-sm)} .cmdk-item[aria-selected=true]{background:var(--accent-soft);color:var(--accent-strong)} .cmdk-kbd reuse .kbd.",
+      "SIDEBAR GROUPS — .nav-section{margin-top:14px} .nav-section-head{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 6px;cursor:pointer} reuse .nav-label for the text; .nav-section-chev{color:var(--faint);transition:transform var(--duration-fast)} .nav-section.collapsed .nav-section-chev{transform:rotate(-90deg)} .nav-section.collapsed .nav-item{display:none}.",
+      "MOBILE NAV — .mobile-nav-trigger{display:none} and at @media(max-width:860px){.mobile-nav-trigger{display:grid;place-items:center}}; .mnav-overlay reuse .drawer-overlay; .mnav{position:fixed;top:0;left:0;bottom:0;z-index:61;width:280px;max-width:86vw;background:var(--surface);border-right:1px solid var(--border);box-shadow:var(--shadow-lg);animation:slide-in-left 0.26s var(--ease);display:flex;flex-direction:column;padding:16px 14px} @keyframes slide-in-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}. Also drop sidebar-w to 0 stays; add .topbar mobile-nav-trigger and breadcrumb slot.",
+      "BREADCRUMBS — .crumbs{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)} .crumb-link:hover{color:var(--text)} .crumb-sep{color:var(--faint)} .crumb-current{color:var(--text);font-weight:600}.",
+      "EMPTY STATE+ — extend .empty to support title/desc/action: .empty-title{font-size:14px;font-weight:600;color:var(--text);margin-top:6px} .empty-desc{font-size:12.5px;color:var(--muted);margin-top:4px;max-width:320px} .empty-action{margin-top:14px}. Add celebratory .empty-clear (accent check).",
+      "SKELETON VARIANTS — export classes already present (.skeleton): add .skeleton-text{height:12px;border-radius:5px} .skeleton-line(width:100%) .skeleton-row{height:44px} .skeleton-card{height:120px} .skeleton-pill{height:18px;width:64px;border-radius:99px} reusing the existing shimmer keyframes.",
+      "METRICS — .stat-hero{padding:20px 22px} .stat-hero .stat-value{font-size:32px} threshold tints .stat-warn{background:var(--amber-soft)} .stat-critical{background:var(--red-soft)} .stat-target{font-size:11.5px;color:var(--faint);margin-top:4px}; funnel .funnel-bar{display:flex;height:32px;border-radius:var(--radius-sm);overflow:hidden} .funnel-seg{display:flex;align-items:center;padding:0 10px;font-size:11.5px;font-weight:600;color:#fff} .funnel-seg.bottleneck{outline:2px solid var(--amber);outline-offset:-2px}.",
+      "SMART ACTION FOOTER (lead profile) — .lead-footer{position:sticky;bottom:0;z-index:10;display:flex;gap:10px;padding:12px 18px;background:rgba(255,255,255,0.9);backdrop-filter:saturate(160%) blur(8px);border-top:1px solid var(--border)} mobile @860: becomes 2-col grid full-width; .footer-urgent reuse .btn-accent with red override via inline var when overdue.",
+      "WIDGET/INBOX — .msg-bubble{max-width:80%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.45} .msg-in{background:var(--surface-3);align-self:flex-start;border-bottom-left-radius:4px} .msg-out{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px} .msg-time{font-size:10.5px;color:var(--faint);margin-top:3px} .handoff-banner reuse .pill-accent block; .typing-dots span{animation:pulse 1.2s var(--ease) infinite}. Reuse .timeline for thread history where useful.",
+      "CONTROLS — .seg-tab.active focus contrast bump; .seg-tabs[role=tablist] keyboard arrow support via JS (SegmentedControl). .kbd already exists — reuse for all shortcut hints. Add .tooltip{position:absolute;background:var(--text);color:#fff;font-size:11.5px;padding:4px 8px;border-radius:6px;box-shadow:var(--shadow);white-space:nowrap;z-index:70} with 200ms delay via JS."
+    ],
+    "new_primitives": [
+      {
+        "name": "Toast / ToastProvider + useToast()",
+        "file": "components/ui/Toast.tsx",
+        "purpose": "App-wide toast region mounted in app/(app)/layout.tsx. useToast() pushes success/error/info/warn toasts with optional action (Undo). Used by every bulk/inline mutation for confirmation + undo. aria-live=polite, auto-dismiss 4s."
+      },
+      {
+        "name": "Dropdown / Menu",
+        "file": "components/ui/Dropdown.tsx",
+        "purpose": "Reusable trigger+menu with click-outside, Esc, arrow-key nav, sections, dividers, danger items, icons. Powers OrgSwitcher (refactor), row kebab menus, bulk actions, snooze, inline status/owner editors, settings."
+      },
+      {
+        "name": "CommandPalette",
+        "file": "components/shell/CommandPalette.tsx",
+        "purpose": "Global Cmd/Ctrl-K palette. Fuzzy-searches nav items + recent leads + quick actions (Call X, Go to Pipeline, Toggle test mode). Keyboard-first; mounted once in layout. Also opened by topbar searchbox click and the ? help affordance lists shortcuts."
+      },
+      {
+        "name": "SelectableTable + useRowSelection + QuickActions + DensityToggle",
+        "file": "components/ui/SelectableTable.tsx",
+        "purpose": "Headless table behaviors shared by Leads queue, Console, Gates: checkbox column, shift-range select, Cmd-A, keyboard j/k/Enter/x, hover-reveal row action toolbar, overdue row state, compact-density toggle (localStorage). Renders BulkActionBar when >0 selected."
+      },
+      {
+        "name": "Breadcrumbs",
+        "file": "components/shell/Breadcrumbs.tsx",
+        "purpose": "Topbar/page breadcrumb trail from route metadata for nested pages (/leads/[id], /campaigns/[id]). Reused via optional PageHeader breadcrumbs prop."
+      },
+      {
+        "name": "MobileNav + topbar trigger",
+        "file": "components/shell/MobileNav.tsx",
+        "purpose": "<860px left sheet drawer with the same grouped nav + org switcher; hamburger lives in Topbar. Restores navigation for on-the-go operators."
+      },
+      {
+        "name": "SidebarGroup",
+        "file": "components/shell/SidebarGroup.tsx",
+        "purpose": "Collapsible grouped nav section (Work / Pipeline / Insights / Setup) with persisted collapse state and count badges; consumed by Sidebar and MobileNav."
+      },
+      {
+        "name": "StatCardEnhanced + MicroSparkline + FunnelCard + ThresholdAlert",
+        "file": "components/ui/StatCardEnhanced.tsx",
+        "purpose": "Metrics/Overview kit: StatCard extended with delta (TrendText), target footnote, semantic threshold tint, optional 7-point SVG sparkline; FunnelCard stacked-bar conversion with bottleneck highlight; ThresholdAlert banner."
+      },
+      {
+        "name": "SnoozeMenu + InlineStatusEditor + InlineOwnerEditor",
+        "file": "components/concierge/InlineEditors.tsx",
+        "purpose": "Dropdown-based quick edits used in queue rows and lead header: snooze next_touch_at (1h/2h/4h/EOD/Tomorrow), change lead_status, reassign owner — optimistic + toast + undo, no drawer/navigation."
+      },
+      {
+        "name": "Skeleton + EmptyState (enhanced) + Kbd + IconButton + Tooltip + Spinnerized LoadingButton",
+        "file": "components/ui/feedback.tsx",
+        "purpose": "Loading skeletons (text/row/card variants), upgraded EmptyState (icon+title+desc+action+celebratory clear), Kbd shortcut chip, IconButton (focus-ring), Tooltip, and LoadingButton (.btn.loading) used across all surfaces."
+      }
+    ]
+  },
+  "navigation_ia": {
+    "nav_groups": [
+      "WORK (daily queue): Overview, Console, Leads, Inbox — expanded by default",
+      "PIPELINE (deal flow): Pipeline, Gates, Campaigns — expanded by default",
+      "INSIGHTS (metrics & learning): Metrics, Automations — collapsed by default",
+      "SETUP (admin): Settings — collapsed by default"
+    ],
+    "command_palette": "Cmd/Ctrl-K opens CommandPalette (components/shell/CommandPalette.tsx) mounted in app/(app)/layout.tsx. Groups: Navigation (all nav items), Recent leads (last opened, from localStorage), Quick actions (Call <lead>, Toggle test mode, New campaign, Go to console). Fuzzy match (lightweight, no heavy dep), arrow keys + Enter + Esc. Topbar searchbox becomes the trigger (click/focus or Cmd-K); placeholder updated to 'Search or jump to…'. The ? key opens a shortcuts section in the same palette.",
+    "other": [
+      "Breadcrumbs in Topbar left slot for nested routes via Breadcrumbs.tsx + route metadata (Leads / John Doe). Top-level pages show the page title only.",
+      "Move OrgSwitcher INTO the topbar left (after breadcrumb/hamburger): business avatar + name + chevron, reusing Dropdown. Frees sidebar space; keep brand mark at sidebar top.",
+      "Refine nav icons for intent clarity: Leads→Phone (calling-centric, keep), Gates→CheckCircle, Campaigns→Megaphone (keep), Automations→Workflow (keep); ensure 17px consistent via --icon-base.",
+      "Mobile (<860px): hamburger in topbar opens MobileNav left sheet with identical grouped nav + org switcher; tables scroll horizontally; row hover-actions become a 3-dot menu sheet.",
+      "Active nav state unchanged (accent-soft pill); add focus-visible rings and keyboard reachability. Section collapse persisted to localStorage key sidebar-section-collapsed-<group>."
+    ]
+  },
+  "per_surface": [
+    {
+      "surface": "App shell — Sidebar",
+      "file": "components/shell/Sidebar.tsx",
+      "changes": [
+        "Replace flat NAV.map with 4 <SidebarGroup> sections (Work/Pipeline/Insights/Setup) driven by grouped nav metadata in nav.ts.",
+        "Move OrgSwitcher out of the sidebar into the topbar; keep brand mark + sidebar-footer user chip.",
+        "Add focus-visible reachability to all nav items; persist section collapse to localStorage."
+      ]
+    },
+    {
+      "surface": "App shell — nav.ts",
+      "file": "components/shell/nav.ts",
+      "changes": [
+        "Add `group` field to each NavItem and export NAV_GROUPS [{key,label,items}] in Work/Pipeline/Insights/Setup order.",
+        "Add route metadata for breadcrumbs (label resolver for /leads/[id] etc.) and shortcut hints used by CommandPalette.",
+        "Swap Gates icon to CheckCircle; keep calling-centric Leads=Phone."
+      ]
+    },
+    {
+      "surface": "App shell — Topbar",
+      "file": "components/shell/Topbar.tsx",
+      "changes": [
+        "Add left slot: mobile hamburger (mobile-nav-trigger) + OrgSwitcher dropdown + Breadcrumbs for nested routes; keep page title for top-level.",
+        "Wire searchbox to open CommandPalette (click/focus + Cmd-K); update placeholder to 'Search or jump to…'; make ⌘K kbd functional.",
+        "Add per-page contextual slot (right of title) for sort/filter/density controls passed by each page via a small TopbarContext or page-rendered portal; keep date pill far right."
+      ]
+    },
+    {
+      "surface": "App shell — layout",
+      "file": "app/(app)/layout.tsx",
+      "changes": [
+        "Mount <ToastProvider>, <CommandPalette>, and <MobileNav> once around children; pass orgs/active/userEmail to topbar org switcher and mobile nav.",
+        "Keep server auth/redirect logic intact."
+      ]
+    },
+    {
+      "surface": "Operating Console",
+      "file": "app/(app)/console/page.tsx",
+      "changes": [
+        "Adopt SelectableTable for the right panel: checkbox column, hover-reveal QuickActions (Call/Snooze/Reassign/Open), keyboard j/k/Enter/x, overdue row state (tr-overdue + ⏰ on Next touch when next_touch_at<=now).",
+        "Add BulkActionBar (Call queue / Snooze / Reassign / Change status / Pause) on selection; all post lead_id[] to server actions with toast+undo.",
+        "Add CardHead controls: GroupBy (Status/Intent/Owner/Due/None) + SortBy (Due↑/Intent↓/Recent) + DensityToggle; persist to localStorage. Add 'Search in queue' (Cmd-F) input.",
+        "Celebratory EmptyState on cleared filter ('All clear — you worked through N leads. Next: <next daily-work-order filter>')."
+      ]
+    },
+    {
+      "surface": "Smart filter rail",
+      "file": "components/concierge/SmartFilterRail.tsx",
+      "changes": [
+        "Add a SavedViews dropdown in the rail header (Daily / Hot only / Overdue / My assigned + custom slots) persisting {filterKey,sortBy,groupBy,density}.",
+        "Add focus-visible + keyboard nav; show active view badge count; keep daily-work-order list."
+      ]
+    },
+    {
+      "surface": "Leads queue",
+      "file": "components/leads/LeadsTable.tsx",
+      "changes": [
+        "Refactor onto SelectableTable + shared filter hook so Console and Leads share selection/keyboard/overdue/density logic (de-dupe FILTERS/CHIPS).",
+        "Add bulk select + BulkActionBar, hover QuickActions, inline status/owner editors (InlineStatusEditor/InlineOwnerEditor) and SnoozeMenu, overdue row emphasis, compact density toggle.",
+        "Keep seg-tabs + chips; add GroupBy buckets (Overdue/Due today/Due tomorrow/Future) when grouping by Due."
+      ]
+    },
+    {
+      "surface": "Lead profile",
+      "file": "app/(app)/leads/[id]/page.tsx",
+      "changes": [
+        "Add Breadcrumbs (Leads / Name). Replace badge sprawl with LeadHeaderCard (name + intent tier + status pill + owner + next_touch + signals; tags as chips below).",
+        "Add SmartActionFooter (sticky): channel/status/overdue-aware primary action (CALL NOW red if overdue) + Text + Email + Pause; respects do_not_call.",
+        "Make Details contact fields actionable (tel:/mailto:, copy), convert Concierge form cards to inline Dropdown editors (status/owner/journey/timeframe) with toast; enrich timeline event icons by type (call_placed/missed/completed, status_changed before→after)."
+      ]
+    },
+    {
+      "surface": "Concierge badges + editors",
+      "file": "components/concierge/StatusBadge.tsx, components/concierge/OwnerBadge.tsx, components/concierge/InlineEditors.tsx",
+      "changes": [
+        "StatusBadge/OwnerBadge become click-to-edit popovers (Dropdown) used in queue rows and lead header.",
+        "New InlineEditors module: SnoozeMenu, InlineStatusEditor, InlineOwnerEditor — optimistic + toast + undo."
+      ]
+    },
+    {
+      "surface": "Pipeline board",
+      "file": "app/(app)/pipeline/page.tsx",
+      "changes": [
+        "Add HTML5 drag-to-change-status (drop on column → server action, optimistic move, revert on error, drop-zone highlight).",
+        "Add per-column WIP count badge (e.g., 12/15 mono --faint) and a subtle zone divider between automation (cols 1-3) and agent (cols 4-5) with eyebrow labels.",
+        "Add card kebab (Dropdown: Change status/Add note/Tag/Pause/Archive) and skeleton card loaders during fetch (reuse .skeleton)."
+      ]
+    },
+    {
+      "surface": "Manual gates",
+      "file": "app/(app)/gates/page.tsx",
+      "changes": [
+        "Overdue rows get tr-overdue left border + red dot + bold title; add accordion expand (chevron) to preview task.detail/owner/blocked_action inline.",
+        "Add checkbox select + sticky bulk toolbar (Mark N complete & resume / Archive) → completeManualTaskBulk(ids[]) with toast+undo.",
+        "Move 'Complete & resume' to a compact left checkbox/checkmark; mobile full-width sticky footer button. Wire EmptyState/skeletons."
+      ]
+    },
+    {
+      "surface": "Inbox",
+      "file": "app/(app)/inbox/page.tsx",
+      "changes": [
+        "Replace stub with InboxTwoPane: ConversationList (unread dot + bold name + snippet + relative time + channel icon + quick-action menu) + ThreadView (timestamped MessageBubbles, sender label, activity events) + ReplyComposer (text + channel selector, sticky).",
+        "Add ConversationSearch + InboxFilters (Unread / Assigned to me / Channel / Time) and QuickActionMenu (Archive/Snooze/Assign/Resolve) with keyboard shortcuts; unread treatment via bold + teal dot.",
+        "Adaptive empty/loading states. Requires DB fields (unread,last_read_at,status,assigned_to,snoozed_until) + getInbox() update — flag as backend dependency."
+      ]
+    },
+    {
+      "surface": "Chat widget",
+      "file": "components/widget/ChatPanel.tsx",
+      "changes": [
+        "Mobile-optimize (smaller bubbles 11-13px, single-column property cards, thumb-friendly full-width input) via ChatWidgetMobile wrapper/media query.",
+        "Add per-message timestamps, human typing indicator (typing-dots), HandoffBanner ('Agent Sarah is now assisting') when agent_joined_at set, and ARIA labels + focus management.",
+        "Show ConversationMetadataCard (name/intent tier/score) to agent on handoff."
+      ]
+    },
+    {
+      "surface": "Overview",
+      "file": "app/(app)/page.tsx, components/dashboard/IntentFunnel.tsx, components/dashboard/AgentActivityFeed.tsx",
+      "changes": [
+        "Restructure to command-center hierarchy: hero IntentFunnel (Hot/Warm/Cold StatCardEnhanced with momentum deltas + stacked meter) left; 'Speed & AI live feed' (AgentActivityFeed + calls-today + latest reply time) right; 'Hot leads due now' band below with celebratory cleared state.",
+        "Add today's metrics pill row (Calls / Replies / Booked) and AI effort summary badge above feed; truncate feed to 8 with 'View all'."
+      ]
+    },
+    {
+      "surface": "Metrics",
+      "file": "app/(app)/metrics/page.tsx",
+      "changes": [
+        "Restructure to 3-card hero row (Appointment rate, Speed-to-first-response w/ p90, Contact rate) using StatCardEnhanced with delta + target + threshold tint (red/amber/green) + MicroSparkline; 4 smaller secondary cards below (Qualification, Active handoffs, Opted out w/ daily-rate warning, Conversation FunnelCard).",
+        "Add ThresholdAlert banner when opt-out daily rate or speed breaches target. Adaptive empty states for new/low-volume orgs. Needs getConciergeMetrics() trend fields + getConciergeMetricsTrend() helper — backend dependency."
+      ]
+    },
+    {
+      "surface": "Automations",
+      "file": "app/(app)/sequences/page.tsx",
+      "changes": [
+        "Apply enhanced EmptyState (icon+title+desc+CTA), skeleton loaders, focus rings, and consistent CardHead controls; reuse recipe-step + Dropdown for step menus."
+      ]
+    },
+    {
+      "surface": "Campaigns",
+      "file": "app/(app)/campaigns/page.tsx, app/(app)/campaigns/[id]/page.tsx, app/(app)/campaigns/new/page.tsx",
+      "changes": [
+        "Add Breadcrumbs (Campaigns / Name / Edit), LoadingButton on submit, Toast on save, enhanced EmptyState + skeletons; align with shared table/density where lists appear."
+      ]
+    },
+    {
+      "surface": "Settings",
+      "file": "app/(app)/settings/page.tsx",
+      "changes": [
+        "Add horizontal SegmentedControl tabs: Business / Calling & Voice / Channels / Widget / Connections (progressive disclosure of the current dense form).",
+        "Make Test Mode a first-class prominent toggle with persistent red dot + confirm-on-OFF modal + 'Place test call' action; add voice previews (play button) and one-line hints per field.",
+        "Add Setup Checklist side card (Business ✓ / Voice / Calendar / Test call / Share form) with CTAs; sticky 'Save settings' footer + success Toast; mute section icon colors; surface ElevenLabs IDs as proof-of-setup."
+      ]
+    },
+    {
+      "surface": "Onboarding",
+      "file": "app/onboarding/page.tsx",
+      "changes": [
+        "Replace single-screen with 3-step flow: (1) Create business (name/industry), (2) Choose voice (with audio sample), (3) Verify setup (checklist: business ✓ / voice ✓ / calendar / ready to call). On completion redirect to / with success Toast + 'Place test call'.",
+        "Reuse auth-card/centered + SegmentedControl/stepper; LoadingButton on each step."
+      ]
+    },
+    {
+      "surface": "Login",
+      "file": "app/login/page.tsx",
+      "changes": [
+        "Add focus-visible rings, LoadingButton, inline error styling consistency, and form-ok/form-error reuse; no structural change."
+      ]
+    },
+    {
+      "surface": "Public lead form",
+      "file": "app/f/[slug]/page.tsx, components/PublicLeadForm.tsx",
+      "changes": [
+        "Mobile: full-width fields, 44px+ touch targets, larger labels; type=tel with auto-formatting; trust signals ('Powered by Velo' + lock icon).",
+        "Animated success state (checkmark + personalized 'Thanks, Alex! We'll call you within 2 minutes' on --positive-soft) with reassuring micro-copy; LoadingButton on submit."
+      ]
+    }
+  ],
+  "priorities": {
+    "p0": [
+      "Shared kit FIRST: token layer + focus-ring + button/table state classes in globals.css; Toast/ToastProvider, Dropdown, SelectableTable (selection+keyboard+overdue+density+hover QuickActions), enhanced EmptyState/Skeleton/Kbd/LoadingButton. Everything else depends on these.",
+      "Grouped Sidebar nav (SidebarGroup + nav.ts groups) + MobileNav + topbar OrgSwitcher + Breadcrumbs + CommandPalette — the navigation skeleton and keyboard entry point.",
+      "Leads queue + Operating Console upgrade: bulk select + BulkActionBar, hover QuickActions, keyboard nav, overdue emphasis, inline status/owner editors, SnoozeMenu, density toggle, group/sort — the 60% daily-driver surface.",
+      "Lead profile: LeadHeaderCard + SmartActionFooter (overdue/channel-aware CALL NOW) + inline Dropdown editors — compounds across every lead interaction."
+    ],
+    "p1": [
+      "Inbox two-pane rebuild (InboxTwoPane/ConversationList/ThreadView/ReplyComposer + search/filters/quick-actions) — needs DB fields (unread,last_read_at,status,assigned_to,snoozed_until) + getInbox() update.",
+      "Pipeline drag-to-status + WIP badges + zone divider + card kebab + skeletons.",
+      "Gates: overdue emphasis + accordion expand + bulk complete & resume.",
+      "Metrics + Overview command-center hierarchy: StatCardEnhanced + MicroSparkline + FunnelCard + ThresholdAlert — needs getConciergeMetrics trend fields + getConciergeMetricsTrend() helper.",
+      "Settings tabs + first-class Test Mode + setup checklist + save toast."
+    ],
+    "p2": [
+      "Onboarding 3-step flow with voice previews; Public form mobile polish + animated success; chat widget mobile/timestamps/handoff/typing/a11y.",
+      "Saved views in SmartFilterRail; Tooltip + SegmentedControl keyboard polish; Automations/Campaigns/Login empty/loading/focus polish; '?' shortcuts help in palette."
+    ]
+  },
+  "build_plan": [
+    {
+      "module": "Design system kit (globals.css tokens + shared feedback primitives)",
+      "agent_role": "Design-system engineer — owns the additive CSS token/focus/state layer and the cross-cutting feedback primitives every surface consumes. Build this first.",
+      "files": [
+        "app/globals.css",
+        "components/ui/feedback.tsx",
+        "components/ui/Toast.tsx",
+        "components/ui/Dropdown.tsx",
+        "components/ui/primitives.tsx"
+      ]
+    },
+    {
+      "module": "Queue interaction kit (SelectableTable + inline editors)",
+      "agent_role": "Interaction engineer — headless table behaviors (selection, keyboard j/k/Enter/x, shift-range, Cmd-A, overdue, density, hover QuickActions, BulkActionBar) and inline Dropdown editors shared by Leads/Console/Gates. Depends on the design-system kit.",
+      "files": [
+        "components/ui/SelectableTable.tsx",
+        "components/concierge/InlineEditors.tsx",
+        "components/concierge/StatusBadge.tsx",
+        "components/concierge/OwnerBadge.tsx"
+      ]
+    },
+    {
+      "module": "App shell & navigation",
+      "agent_role": "Shell engineer — grouped sidebar, mobile drawer, topbar org switcher + breadcrumbs + contextual slot, command palette. Depends on design-system kit (Dropdown/Toast/Kbd).",
+      "files": [
+        "components/shell/Sidebar.tsx",
+        "components/shell/SidebarGroup.tsx",
+        "components/shell/nav.ts",
+        "components/shell/Topbar.tsx",
+        "components/shell/MobileNav.tsx",
+        "components/shell/Breadcrumbs.tsx",
+        "components/shell/CommandPalette.tsx",
+        "components/shell/OrgSwitcher.tsx",
+        "app/(app)/layout.tsx"
+      ]
+    },
+    {
+      "module": "Leads queue + Operating Console",
+      "agent_role": "Queue surface engineer — wire Leads + Console onto SelectableTable, bulk actions, group/sort, saved views, overdue, celebratory empties. Depends on queue interaction kit + shell.",
+      "files": [
+        "app/(app)/console/page.tsx",
+        "app/(app)/leads/page.tsx",
+        "components/leads/LeadsTable.tsx",
+        "components/concierge/SmartFilterRail.tsx"
+      ]
+    },
+    {
+      "module": "Lead profile",
+      "agent_role": "Lead-detail engineer — LeadHeaderCard, SmartActionFooter, inline editors, actionable contact fields, richer timeline. Depends on queue interaction kit + design-system kit.",
+      "files": [
+        "app/(app)/leads/[id]/page.tsx",
+        "components/leads/ActivityTimeline.tsx",
+        "components/leads/BehaviorSignals.tsx",
+        "components/concierge/TagChips.tsx",
+        "components/sequences/SequenceRail.tsx"
+      ]
+    },
+    {
+      "module": "Pipeline + Gates",
+      "agent_role": "Board/queue engineer — pipeline drag-to-status + WIP + zones + kebab + skeletons; gates overdue + accordion + bulk complete. Depends on design-system + queue kit.",
+      "files": [
+        "app/(app)/pipeline/page.tsx",
+        "app/(app)/gates/page.tsx"
+      ]
+    },
+    {
+      "module": "Metrics + Overview",
+      "agent_role": "Analytics surface engineer — StatCardEnhanced/MicroSparkline/FunnelCard/ThresholdAlert and command-center hierarchy; coordinate backend trend helpers. Depends on design-system kit.",
+      "files": [
+        "components/ui/StatCardEnhanced.tsx",
+        "app/(app)/metrics/page.tsx",
+        "app/(app)/page.tsx",
+        "components/dashboard/IntentFunnel.tsx",
+        "components/dashboard/AgentActivityFeed.tsx"
+      ]
+    },
+    {
+      "module": "Inbox + Chat widget",
+      "agent_role": "Conversations engineer — two-pane inbox (list/thread/composer/search/filters) and chat widget mobile/timestamps/handoff/typing/a11y. Requires DB migration (conversation unread/status/assigned/snooze) + getInbox() update. Depends on design-system + Dropdown.",
+      "files": [
+        "app/(app)/inbox/page.tsx",
+        "components/inbox/InboxTwoPane.tsx",
+        "components/inbox/ConversationList.tsx",
+        "components/inbox/ThreadView.tsx",
+        "components/inbox/ReplyComposer.tsx",
+        "components/widget/ChatPanel.tsx"
+      ]
+    },
+    {
+      "module": "Onboarding + Settings + Public form + Auth",
+      "agent_role": "Activation engineer — 3-step onboarding with voice previews, tabbed settings with first-class test mode + setup checklist + save toast, public form mobile/success polish, login polish. Depends on design-system kit (SegmentedControl/Toast/Dropdown/LoadingButton).",
+      "files": [
+        "app/onboarding/page.tsx",
+        "app/(app)/settings/page.tsx",
+        "app/f/[slug]/page.tsx",
+        "components/PublicLeadForm.tsx",
+        "app/login/page.tsx"
+      ]
+    },
+    {
+      "module": "Automations + Campaigns polish",
+      "agent_role": "Secondary surfaces engineer — apply enhanced empty/loading/focus states, breadcrumbs, LoadingButton, toast across sequences and campaigns. Depends on design-system kit + shell breadcrumbs.",
+      "files": [
+        "app/(app)/sequences/page.tsx",
+        "app/(app)/campaigns/page.tsx",
+        "app/(app)/campaigns/[id]/page.tsx",
+        "app/(app)/campaigns/new/page.tsx"
+      ]
+    }
+  ]
+}
